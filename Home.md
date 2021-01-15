@@ -1,5 +1,22 @@
 ## What is testing?
 
+Tests verify that something does what you think it does.
+
+Some examples of tests:
+
+* Pulling up an app, clicking a button, checking that the right screen loads
+* Console logging that a function is getting called
+* Checking that something runs without changing another value
+* Writing code that automates any of the above
+
+Just about every dev tests their code. It's almost impossible not to! The difference between most devs and a quality-focused engineer is that they're disciplined about their tests and use them to guide their development. They can use tools that help them write more accurate tests and run them automatically, giving them real-time feedback about their code. So why don't more people do it?
+
+* You have to get _fast_ at testing tools. A `console.log` is always going to be right there. If installing and configuring testing tools is awkward, if the syntax requires you to look a ton of stuff up, if you're constantly fighting with the testing tools, you won't use them. Period.
+* Most books, blog posts, and advice rely too heavily on unit tests. They're a very valuable piece of the puzzle, but they're so close to the code that they can change really quickly, meaning you throw away tests nearly as quickly as you write them. This can be disheartening.
+* It's hard to know what's actually valuable to test. The tests that are easiest to write often are the least useful, and TDD in particular relies on being able to predict what you'll eventually need. This takes some experience.
+* There's always more features to write. It's easy to fall into the trap of thinking that testing slows down development. It absolutely does... at first. As soon as the app gets too big too hold the entire thing in your head at the same time, it's the only thing that will enable speed.
+* If you're adding the tests to code that already exists, there's a decent chance the code will very difficult to write good tests for. It's difficult to write spaghetti code with tests, and all-too-easy to write it without them.
+
 ## Learning Objectives
 
 ### Determine what tests to write given a problem
@@ -108,6 +125,61 @@ ifSick.stayHomeOrNot.should.equal("stay home") // `undefined`
 Even though this is obviously pretty rare, modifying prototypes of objects you don't own is heavily frowned upon.
 
 #### Test Doubles
+
+"Call a pure function, pass an argument, assert a return value" is pretty straight-forward stuff to learn. Where people usually start to struggle with testing is when their code relies on stuff like:
+
+* The existence of other objects, functions, or values
+* System-level stuff, like time or randomness
+* Networks
+* File systems
+
+This is where test double libraries shine. The most popular one for JavaScript is [Sinon](https://sinonjs.org/), and it was influential to a lot of other testing tools. There a bunch of different kinds of test doubles, but it's really not important to learn the names of them (a lot of devs call all of them "spies" or "mocks"). You can use them any time you need to:
+
+* Assert that an outside function got called, including a specific number of times or with particular values:
+
+```js
+function transformNumbers(numbers, transformer){
+  return transformer(numbers)
+}
+
+const triple = sinon.fake()
+
+transformNumbers([1, 2, 3], triple) // Run the code
+
+assert.ok(triple.calledWith(1, 2, 3)) // Assert that the fake function was called with 1, then 2, then 3
+```
+
+* Give something a fake implementation
+
+```js
+const returnsOne = sinon.fake.returns(1)
+
+expect(returnsOne).toEqual(1)
+```
+
+* Manipulate time
+
+```js
+const clock = sinon.useFakeTimers({
+  now: new Date("2/18/1984")
+})
+
+expect(whatYearIsIt()).toEqual(1984)
+
+clock.tick(1000 * 60 * 60 * 24 * 365)
+
+expect(whatYearIsIt()).toEqual(1985)
+```
+
+* Assert that something was called on a real object (including a system object)
+
+```js
+const spy = sinon.spy(Math.sqrt)
+
+getSquareRoot(16)
+
+assert.ok(spy.calledWith(16))
+```
 
 #### Test Runners
 

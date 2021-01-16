@@ -183,6 +183,27 @@ assert.ok(spy.calledWith(16))
 
 #### Test Runners
 
+* Tape
+
+Tape is as minimal a test runner as there is. No magic, nothing injected into the environment, no cool features:
+
+```js
+const test = require("tape")
+
+test("#sum(1, 2) returns 3", assert => {
+  assert.equal(sum(1, 2))
+})
+```
+
+* Mocha
+
+Mocha was, by far, the most popular JS test runner for years. It helps you structure and group your tests, and gives you some helpful utilities for running code before or after them. That's really it.
+
+* Cypress
+* Jest
+* Jasmine
+* Karma
+
 ### Differentiate between TDD and BDD
 
 ### Write double-loop tests

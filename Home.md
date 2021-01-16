@@ -195,18 +195,116 @@ test("#sum(1, 2) returns 3", assert => {
 })
 ```
 
+Run the file, read the results.
+
 * Mocha
 
-Mocha was, by far, the most popular JS test runner for years. It helps you structure and group your tests, and gives you some helpful utilities for running code before or after them. That's really it.
+Mocha was, by far, the most popular JS test runner for years. It helps you structure and group your tests, and gives you some helpful utilities for running code before or after them.
+
+```js
+// BDD Style
+describe("A group of tests", () => {
+  beforeEach(() => {
+    // Code runs before each test
+  })
+  it("is a test", () => {
+    // assertions go here
+  })
+  it("is another test", () => {
+    // assertions go here
+  })
+})
+
+// TDD Style
+context("Another group of tests", () => {
+  test("is also a test", () => {
+    // assertions go here
+  })
+})
+```
+
+Mocha has a bunch of "reporters" for formatting the results of tests too.
+
+Mocha starts to introduce a little bit of "magic": `describe`, `it`, `context`, `test`, `before`, `beforeEach`, etc. aren't imported- they're just globally injected into the environment when the `mocha` command is run.
+
+* Jest
+
+Jest was an attempt to make an all-in-one testing tool. The problem with JS testing was that writing tests had increasingly come to rely on installing Mocha, Chai, Sinon, and a bunch of plugins. Also, the Chai `expect` grammar was difficult to learn. Jest was designed to be an all-in-one tool that could replace all of them while being familiar to existing users:
+
+```js
+describe("A group of tests", () => {
+  it("is a test", () => {
+    expect(1).toBe(1)
+  })
+  it("is another test", () => {
+    const mockFunction = jest.fn(() => {})
+    mockFunction()
+    expect(mockFunction).toHaveBeenCalledTimes(1)
+  })
+})
+```
+
+Check the [Jest matcher API](https://jestjs.io/docs/en/expect) for more.
+
+Jest also comes with a tool for rendering individual pieces of a UI, taking snapshots of them, and comparing the current state of the UI to the snapshot. This is for testing that something hasn't visually changed.
 
 * Cypress
-* Jest
-* Jasmine
-* Karma
+
+Cypress was _also_ an attempt to make an all-in-one testing tool inspired by Mocha+Chai+Sinon, but for the browser rather than JavaScript. Previously, browser-testing was done with Selenium (which is clunky, slow, and Java-based, although still probably the most comprehensive browser testing tool). Cypress borrowed ideas liberally from Mocha, Chai, and Sinon, and introduced a lot of power abstractions.
+
+```js
+describe("A group of tests", () => {
+  beforeEach(() => {
+    cy.vist("/") // Go to the configured root URL of your app
+  })
+  it("loads with a headline", () => {
+    cy.get("h1").should("have.text", "Here's the new today")
+  })
+})
+```
+
+The most confusing thing about Cypress is that it uses a lot of magic. Things that are naturally async look syncronous in Cypress, and things like saving variables doesn't work the way you might think:
+
+```js
+// Wrong
+const heading = cy.get("h1")
+heading.should("exist")
+heading.should("have.text", "Hi!")
+
+// Right
+cy.get("h1").as("heading").should("exist")
+cy.get("@heading").should("exist")
+```
+
+It also can be tricky to configure.
+
+* Jasmine & Karma
+
+Jasmine was an earlier attempt to have an all-in-one testing unit testing framework. It's technically a "testing framework" rather than a test runner, since it doesn't come with its own runner. It uses the `describe`/`it` style, use the same kind of simplified assertions as Jest. In fact, it can be hard to tell the difference between a lot of Jest and Jasmine tests. There are some performance differences between Jasmine and Jest (Jasmine does faster sync tests but slower async tests). Jasmine has no dependencies. It's common to see Jasmine used in Angular and Ember apps since it's bundled by default with their CLI tools.
+
+```js
+describe("A group of tests", () => {
+  it("is a test", () => {
+    expect(1).toBe(1)
+  })
+})
+```
+
+Karma is a frequent companion to Jasmine, and spawns browser instances to run test code in, auto-refreshes, etc. It's the true test runner.
 
 ### Differentiate between TDD and BDD
 
+TDD came from Kent Beck and the XP community circa 1999. It's where the mantra "red-green-refactor" comes from, referring to writing a failing test, making it pass, and then cleaning up your code. It's a powerful tool for quality, but is still fundamentally based on writing code to pass a technical "spec" that dictates how the software should work.
+
+BDD came from Dan North circa 2009. It refocuses the attention from how software works to what it does, and incorporates the business domain as well. You come up with plain-language examples about how the software should work that non-technical stakeholders can easily understand, you make those the tests, and then use them to guide development. It's an extension of TDD, not a replacement for it. BDD is used to guide stakeholder conversations and craft high-level tests. With those in place, you use regular TDD practices with low-level tests to make your high-level tests pass.
+
+BDD acceptance tests are generally written in the format: "Given [starting state], When [action is taken], Then [ending state]".
+
 ### Write double-loop tests
+
+Also called "outside-in" testing. Double-loop testing is when you write a higher-level test, and to get it to pass you need to write code that should _also_ be tested, so you write those tests and start the cycle over again. When all of your lower-level tests pass, your higher-level tests should pass as well.
+
+This is frequently used to tighten the feedback loop while testing. High-level tests can take a long time to make pass (~hours), and ideally the red-green-refactor cycle is in ~minutes.
 
 ### Compare and contrast testing strategies
 
